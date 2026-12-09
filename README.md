@@ -43,6 +43,8 @@ The app's study profiles, budgets, and single-player card games are local to eac
 
 If the project was set up before a newer version of this app, rerun the **latest complete `supabase/setup.sql`** in the Supabase SQL Editor after deploying. The setup is safe to rerun and applies the latest tables, columns, and functions; this also resolves missing-table errors such as `Could not find the table 'public.card_leaderboard' in the schema cache`. The script asks PostgREST to refresh its schema cache at the end.
 
+If Go Fish reports `permission denied for table gofish_rooms`, rerun the latest setup script as the Supabase project owner. It grants the authenticated role the table-level read access required by Realtime; row-level policies still limit room data to active members and hands to their owner.
+
 The anon/public key is intended for browser use; database policies and functions restrict room access, keep Go Fish hands private, and validate host controls, turns, shots, scores, and bot play. Leaderboard participation is opt-in and shares only the chosen display name and card-game totals. Never put a Supabase `service_role` key in this site. Online play requires this setup; budgets and solo games still work without it. Supabase service limits and availability depend on the project plan.
 
 ## Run locally

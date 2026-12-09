@@ -101,12 +101,9 @@ create policy "Players can read only their own hand"
   using (user_id = auth.uid() and public.is_gofish_member(room_id));
 
 revoke all on public.gofish_rooms, public.gofish_players, public.gofish_hands, public.gofish_decks from public, anon, authenticated;
-grant select (id, code, host_id, status, current_turn, deck_count, turn_timer_seconds, turn_deadline_at, last_action, winner_id, end_reason, created_at)
-  on public.gofish_rooms to authenticated;
-grant select (room_id, user_id, display_name, seat, books, left_at, joined_at, is_bot)
-  on public.gofish_players to authenticated;
-grant select (room_id, user_id, cards)
-  on public.gofish_hands to authenticated;
+-- Realtime requires table-level SELECT; these policies still limit visible rows
+-- to room members and keep each player's hand private.
+grant select on public.gofish_rooms, public.gofish_players, public.gofish_hands to authenticated;
 
 create or replace function public.gofish_take_rank(p_cards jsonb, p_rank integer)
 returns jsonb

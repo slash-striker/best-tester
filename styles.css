@@ -47,6 +47,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--bg); co
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .48; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .auth-screen { display: grid; min-height: 100vh; place-items: center; padding: 26px 15px; background: radial-gradient(ellipse at 70% 22%, #a68bff12, transparent 34%), radial-gradient(ellipse at 20% 85%, #54f4e30b, transparent 32%), var(--bg); }
 .auth-card { width: min(430px, 100%); padding: 29px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); box-shadow: var(--shadow), 0 0 45px #54f4e306; }
@@ -806,7 +807,14 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
 .games-footnote span { color: var(--purple); }
 .friend-lobby { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); gap: 18px 26px; align-items: center; overflow: hidden; min-height: 260px; padding: 24px; background: radial-gradient(ellipse at 0 0, #a68bff12, transparent 45%), var(--panel); }
 .friend-lobby-art { display: flex; gap: 7px; align-items: center; justify-content: center; padding: 20px; }
-.friend-lobby-art span { display: grid; width: 51px; height: 74px; place-items: center; border: 1px solid var(--line-bright); border-radius: 8px; background: var(--panel-raised); color: var(--cyan); font-size: 23px; transform: rotate(-12deg); box-shadow: var(--shadow); }
+.friend-lobby-art span { display: grid; width: 51px; height: 74px; place-items: center; border: 1px solid var(--line-bright); border-radius: 8px; background: var(--panel-raised); color: var(--cyan); font-size: 23px; transform: rotate(-12deg); box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
+@media (hover: hover) {
+  .friend-lobby:hover .friend-lobby-art span { box-shadow: 0 15px 32px #00000038, 0 0 17px #54f4e312; }
+  .friend-lobby:hover .friend-lobby-art span:nth-child(1) { transform: rotate(-15deg) translateY(-3px); }
+  .friend-lobby:hover .friend-lobby-art span:nth-child(2) { transform: rotate(-5deg) translateY(-10px); }
+  .friend-lobby:hover .friend-lobby-art span:nth-child(3) { transform: rotate(7deg) translateY(-3px); }
+  .friend-lobby:hover .friend-lobby-art span:nth-child(4) { transform: rotate(16deg) translateY(-8px); }
+}
 .friend-lobby-art span:nth-child(2) { color: var(--pink); transform: rotate(-4deg) translateY(-7px); }
 .friend-lobby-art span:nth-child(3) { color: var(--red); transform: rotate(5deg); }
 .friend-lobby-art span:nth-child(4) { color: var(--purple); transform: rotate(13deg) translateY(-5px); }

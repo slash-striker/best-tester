@@ -626,7 +626,12 @@ function updateHeader() {
   document.querySelector("#theme-toggle").textContent = settings.theme === "dark" ? "☼" : "☾";
   document.querySelector("#theme-toggle").setAttribute("aria-label", `Switch to ${settings.theme === "dark" ? "light" : "dark"} theme`);
   document.querySelectorAll("[data-nav]").forEach((button) => {
-    button.classList.toggle("active", button.dataset.nav === activeView || (activeView === "deck" && button.dataset.nav === "decks"));
+    const isActive = button.dataset.nav === activeView || (activeView === "deck" && button.dataset.nav === "decks");
+    button.classList.toggle("active", isActive);
+    if (button.closest(".side-nav")) {
+      if (isActive) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
   });
 }
 
@@ -1353,7 +1358,10 @@ function subscribeToGoFishRoom(roomId, userId) {
 function setMultiplayerError(error) {
   console.error("Friend game connection failed.", error);
   multiplayerState.loading = false;
-  multiplayerState.error = error.message || "Could not connect to that game room.";
+  const message = error.message || "Could not connect to that game room.";
+  multiplayerState.error = /permission denied for table gofish_(rooms|players|hands)/i.test(message)
+    ? `${message} Update the Supabase table permissions by rerunning the latest supabase/setup.sql in your project's SQL Editor. Room membership and private hands remain protected by row-level security.`
+    : message;
   if (activeView === "games" && gamesTab === "friends") renderGames();
 }
 
@@ -2314,16 +2322,6 @@ async function restoreBackup(file) {
     updateHeader();
     return;
   }
-  const shopCategoryButton = event.target.closest("[data-shop-category]");
-  if (shopCategoryButton) {
-    shopCategory = shopCategoryButton.dataset.shopCategory;
-    return renderShop();
-  }
-  if (event.target.closest("[data-shop-clear]")) {
-    shopCategory = "all";
-    shopSearch = "";
-    return renderShop();
-  }
   updateHeader();
   setView("dashboard");
   showToast("PROFILE RESTORED · your vault and progress are back");
@@ -3240,6 +3238,16 @@ viewRoot.addEventListener("click", (event) => {
   }
   const shopButton = event.target.closest("[data-shop-item]");
   if (shopButton) return handleShopPurchase(shopButton.dataset.shopItem);
+  const shopCategoryButton = event.target.closest("[data-shop-category]");
+  if (shopCategoryButton) {
+    shopCategory = shopCategoryButton.dataset.shopCategory;
+    return renderShop();
+  }
+  if (event.target.closest("[data-shop-clear]")) {
+    shopCategory = "all";
+    shopSearch = "";
+    return renderShop();
+  }
   const showcaseButton = event.target.closest("[data-showcase-item]");
   if (showcaseButton) {
     const itemId = showcaseButton.dataset.showcaseItem;
